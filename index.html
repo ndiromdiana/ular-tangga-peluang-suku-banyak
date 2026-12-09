@@ -1,0 +1,342 @@
+# ular-tangga-peluang-suku-banyak
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ular Tangga: Peluang Suku Banyak</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      width: 100%;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 16px 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .nav-tabs button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 20px;
+      background: #cbd5e1;
+      color: #1e293b;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-tabs button.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 960px;
+      margin-bottom: 30px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .info-card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      line-height: 1.6;
+    }
+    .info-card h2 { margin-top: 0; color: var(--primary); }
+
+    /* Game Layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Board 5x5 */
+    .board-wrapper {
+      background: var(--card);
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      aspect-ratio: 1 / 1;
+    }
+    .cell {
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #f8fafc;
+      font-size: 0.8rem;
+    }
+    .cell-num { font-weight: bold; color: #475569; }
+    .cell-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .cell.start { background: #dbeafe; border-color: #3b82f6; }
+    .cell.finish { background: #dcfce7; border-color: #16a34a; }
+    .cell.quiz { background: #fef9c3; border-color: #eab308; }
+    .cell.ladder { background: #dcfce7; border-color: #22c55e; }
+    .cell.snake { background: #fee2e2; border-color: #ef4444; }
+
+    .pawns {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+      min-height: 20px;
+    }
+    .pawn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    /* Controls */
+    .panel {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .player-select {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .player-select select, .btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+    }
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: 0.2s;
+    }
+    .btn:hover:not(:disabled) { background: #1d4ed8; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary { background: #475569; margin-top: 8px; }
+
+    .dice-box {
+      margin: 16px 0;
+      text-align: center;
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px dashed #cbd5e1;
+    }
+    .dice {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin: 6px 0;
+      color: var(--primary);
+    }
+    .player-list { list-style: none; padding: 0; margin: 12px 0; }
+    .player-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #f8fafc;
+      font-size: 0.9rem;
+    }
+    .player-list li.active-turn {
+      background: #dbeafe;
+      border: 1px solid #3b82f6;
+      font-weight: bold;
+    }
+    .log-box {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      background: #f1f5f9;
+      padding: 10px;
+      border-radius: 8px;
+      min-height: 60px;
+    }
+
+    /* Modal Soal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: white;
+      max-width: 480px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    .modal-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .modal h3 { margin: 4px 0 12px; font-size: 1.15rem; }
+    .options { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .option-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.15s;
+    }
+    .option-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .feedback {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎲 Ular Tangga: Peluang Suku Banyak</h1>
+    <p>Media Pembelajaran Interaktif Matematika SMA</p>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="active" onclick="switchTab('game', this)">🎮 Main Game</button>
+    <button onclick="switchTab('tujuan', this)">🎯 Tujuan Pembelajaran</button>
+    <button onclick="switchTab('materi', this)">📚 Ringkasan Materi</button>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: GAME -->
+    <div id="tab-game" class="section active">
+      <div class="game-layout">
+        <div class="board-wrapper">
+          <div class="board" id="board"></div>
+        </div>
+
+        <div class="panel">
+          <label for="playerCount" style="font-weight:600; font-size:0.9rem;">Jumlah Pemain:</label>
+          <div class="player-select">
+            <select id="playerCount" style="flex:1;">
+              <option value="2">2 Pemain</option>
+              <option value="3">3 Pemain</option>
+              <option value="4">4 Pemain</option>
+            </select>
+            <button class="btn" style="width:auto;" onclick="initGame()">Mulai / Reset</button>
+          </div>
+
+          <ul class="player-list" id="playerList"></ul>
+
+          <div class="dice-box">
+            <div style="font-size:0.85rem; color:#64748b;">Giliran: <strong id="turnName">-</strong></div>
+            <div class="dice" id="diceDisplay">🎲</div>
+            <button class="btn" id="rollBtn" onclick="rollDice()">Kocok Dadu</button>
+          </div>
+
+          <div class="log-box" id="gameLog">Klik <b>Mulai / Reset</b> atau langsung <b>Kocok Dadu</b> untuk bermain!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TUJUAN PEMBELAJARAN -->
+    <div id="tab-tujuan" class="section">
+      <div class="info-card">
+        <h2>🎯 Tujuan Pembelajaran</h2>
+        <p>Melalui permainan edukatif <strong>Ular Tangga: Peluang Suku Banyak</strong>, peserta didik diharapkan mampu:</p>
+        <ol>
+          <li><strong>Menentukan nilai suku banyak (polinomial)</strong> menggunakan metode substitusi maupun skema Horner dengan tepat.</li>
+          <li><strong>Menyelesaikan operasi aljabar pada polinomial</strong> (penjumlahan, pengurangan, derajat, serta koefisien) dan menentukan sisa pembagian menggunakan Teorema Sisa.</li>
+          <li><strong>Menghitung peluang kejadian sederhana dan majemuk</strong> serta menerapkan aturan pencacahan (permutasi dan kombinasi) dalam masalah kontekstual.</li>
+          <li><strong>Melatih ketelitian, sportivitas, dan berpikir kritis</strong> melalui tantangan soal interaktif.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- TAB 3: MATERI -->
+    <div id="tab-materi" class="section">
+      <div class="info-card">
+        <h2>📚 Ringkasan Materi</h2>
+        <h3>A. Suku Banyak (Polinomial)</h3>
+        <ul>
+          <li><strong>Bentuk Umum:</strong> P(x) = a<sub>n</sub>x<sup>n</sup> + a<sub>n-1</sub>x<sup>n-1</sup> + ... + a<sub>1</sub>x + a<sub>0</sub> dengan n bilangan cacah.</li>
+          <li><strong>Derajat Polinomial:</strong> Pangkat tertinggi dari variabel x pada suku banyak tersebut.</li>
+          <li><strong>Teorema Sisa:</strong> Jika suku banyak P(x) dibagi oleh (x - k), maka sisa pembagiannya adalah <strong>S = P(k)</strong>.</li>
+          <li><strong>Teorema Faktor:</strong> (x - k) merupakan faktor dari P(x) jika dan hanya jika <strong>P(k) = 0</strong>.</li>
+        </ul>
+        <hr style="border:0; border-top:1px solid #e2e8f0; margin:16px 0;" />
+        <h3>B. Peluang & Kaidah Pencacahan</h3>
+        <ul>
+          <li><strong>Peluang Kejadian A:</strong> P(A) = n(A) / n(S), dengan 0 &le; P(A) &le; 1.</li>
+          <li><strong>Permutasi (memperhatikan urutan):</strong> <sub>n</sub>P<sub>r</sub> = n! / (n - r)!</li>
+          <li><strong>Kombinasi (tidak memperhatikan urutan):</strong> <sub>n</sub>C<sub>r</sub> = n! / (r! &middot; (n - r)!)</li>
+        </ul>
+      </div>
+    
